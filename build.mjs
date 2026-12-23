@@ -9,8 +9,8 @@ const web = u => /^https?:\/\//i.test(u || '') ? u : u ? 'http://' + u : '';
 
 // [Muster für die Branche, dunkle Farbe, Akzent, heller Grund, Symbol, Schlagzeile]
 const STILE = [
-  [/friseur|kosmetik|beauty|salon/i, '#3b2436', '#c2577f', '#fbf3f6', '✂️', 'Schön, dass du da bist.'],
-  [/gast|restaurant|café|cafe|imbiss|bäck|back|fleisch|hotel|pension/i, '#3a1f14', '#c8692f', '#fbf5ee', '🍽️', 'Setz dich. Lass es dir schmecken.'],
+  [/friseur|kosmetik|beauty|salon/i, '#3b2436', '#c2577f', '#fbf3f6', '✂️', 'Schön, dass Sie da sind.'],
+  [/gast|restaurant|café|cafe|imbiss|bäck|back|fleisch|hotel|pension/i, '#3a1f14', '#c8692f', '#fbf5ee', '🍽️', 'Nehmen Sie Platz und genießen Sie.'],
   [/blume|garten|gärtner|hof|landwirt|baumschule/i, '#1f3526', '#5c9457', '#f4f8ef', '🌿', 'Frisch aus der Region.'],
   [/boot|marina|wasser|angel|camping|freizeit/i, '#10324a', '#1f93b5', '#eef7fa', '⛵', 'Raus aufs Wasser.'],
   [/kfz|auto|werkstatt|reifen|zweirad|fahrrad/i, '#1c232e', '#e2a01b', '#f5f5f2', '🔧', 'Läuft wieder. Versprochen.'],

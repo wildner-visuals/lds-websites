@@ -8,12 +8,12 @@ html,body,#karte{height:100%;margin:0;font:16px system-ui,sans-serif}
 #titel{position:fixed;z-index:1000;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);background:#fff;border-radius:30px;padding:10px 20px;box-shadow:0 4px 18px #0003;white-space:nowrap;font-weight:700}
 #seite{position:fixed;inset:0;z-index:2000;background:#fff;display:none;flex-direction:column}
 #leiste{display:flex;gap:10px;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#111}
-#leiste button,#leiste a{color:#fff;background:#333;border:0;border-radius:20px;padding:9px 16px;font:inherit;text-decoration:none}
+#leiste button,#leiste a{white-space:nowrap;font-size:14px;color:#fff;background:#333;border:0;border-radius:20px;padding:9px 16px;font:inherit;text-decoration:none}
 #seite iframe{flex:1;border:0;width:100%}
 #maengel{display:none;background:#fff3f0;padding:10px 16px;margin:0}
 </style></head><body>
 <div id="titel"></div><div id="karte"></div>
-<div id="seite"><div id="leiste"><button id="zurueck">← Karte</button><button id="warum">Was fehlt heute?</button><a id="alt" target="_blank" rel="noopener">Alte Seite</a></div><ul id="maengel"></ul><iframe sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe></div>
+<div id="seite"><div id="leiste"><button id="zurueck">← Karte</button><button id="warum">Was fehlt heute?</button><a id="alt" target="_blank" rel="noopener">Alte Seite</a></div><ul id="maengel"></ul><iframe></iframe></div>
 <script>
 const D = __DATEN__, $ = s => document.querySelector(s);
 const karte = L.map('karte', { zoomControl: false }).setView([52.2, 13.75], 10);
