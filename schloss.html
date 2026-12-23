@@ -1,0 +1,15 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Geschützt</title>
+<body style="font:17px system-ui;display:grid;place-items:center;min-height:90vh;margin:0">
+<form><p>Passwort</p><input type="password" autocomplete="current-password" style="font:inherit;padding:10px"> <button style="font:inherit;padding:10px">Öffnen</button><p id="m"></p></form>
+<script>
+const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+document.querySelector('form').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(document.querySelector('input').value), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b('__SALT__'), iterations: 600000, hash: 'SHA-256' }, basis, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b('__IV__') }, key, b('__GEHEIM__')));
+    document.open(); document.write(html); document.close();
+  } catch { document.querySelector('#m').textContent = 'Falsches Passwort.'; }
+};
+</script></body></html>
