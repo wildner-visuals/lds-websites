@@ -1,7 +1,5 @@
-// node build.mjs            -> vorschau/index.html (unverschlüsselt, nur lokal)
-// PASSWORT=... node build.mjs -> docs/index.html (verschlüsselt, darf online)
+// node build.mjs -> vorschau/index.html (nur lokal; online kommt sie über hochladen.mjs)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { webcrypto as c } from 'node:crypto';
 
 const betriebe = JSON.parse(readFileSync('daten/betriebe.json', 'utf8'));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
@@ -45,20 +43,6 @@ const daten = betriebe.filter(b => +b.lat && +b.lon)
 const app = readFileSync('app.html', 'utf8')
   .replace('__DATEN__', () => JSON.stringify(daten).replace(/</g, '\\u003c'));
 
-const pw = process.env.PASSWORT;
-if (!pw) {
-  mkdirSync('vorschau', { recursive: true });
-  writeFileSync('vorschau/index.html', app);
-  console.log(`vorschau/index.html mit ${daten.length} Betrieben`);
-} else {
-  if (pw.length < 12) throw new Error('Passwort braucht mindestens 12 Zeichen.');
-  const salt = c.getRandomValues(new Uint8Array(16)), iv = c.getRandomValues(new Uint8Array(12));
-  const basis = await c.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  const key = await c.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, basis, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-  const geheim = await c.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(app));
-  const b64 = x => Buffer.from(x).toString('base64');
-  mkdirSync('docs', { recursive: true });
-  writeFileSync('docs/index.html', readFileSync('schloss.html', 'utf8')
-    .replace('__SALT__', b64(salt)).replace('__IV__', b64(iv)).replace('__GEHEIM__', () => b64(geheim)));
-  console.log(`docs/index.html verschlüsselt, ${daten.length} Betriebe`);
-}
+mkdirSync('vorschau', { recursive: true });
+writeFileSync('vorschau/index.html', app);
+console.log(`vorschau/index.html mit ${daten.length} Betrieben`);

@@ -1,0 +1,24 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>LDS neu gedacht</title>
+<body style="font:17px system-ui;display:grid;place-items:center;min-height:90vh;margin:0">
+<form style="display:grid;gap:12px;width:min(300px,85vw)"><h1 style="font-size:22px;margin:0">LDS neu gedacht</h1>
+<input name="name" placeholder="Name" autocomplete="username" autocapitalize="none" required style="font:inherit;padding:12px">
+<input name="passwort" type="password" placeholder="Passwort" autocomplete="current-password" required style="font:inherit;padding:12px">
+<button style="font:inherit;padding:12px">Anmelden</button><p id="m" style="margin:0"></p></form>
+<script>
+const URL_DB = 'https://xgutbeabqmyvmvlgqlwu.supabase.co', KEY = 'sb_publishable_AJ5SF86hpWuw_oCHhPSEuA_ah-OVcik';
+const f = document.querySelector('form'), m = document.querySelector('#m');
+f.onsubmit = async e => {
+  e.preventDefault();
+  if (f.elements.name.value.trim().toLowerCase() !== 'pan') return m.textContent = 'Unbekannter Name.';
+  m.textContent = 'Einen Moment …';
+  try {
+    const a = await fetch(URL_DB + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'pan@haushalt.local', password: f.elements.passwort.value }) });
+    if (!a.ok) return m.textContent = 'Name oder Passwort stimmt nicht.';
+    const token = (await a.json()).access_token;
+    const r = await fetch(URL_DB + '/rest/v1/lds_karte?select=html&id=eq.1', { headers: { apikey: KEY, Authorization: 'Bearer ' + token } });
+    const z = r.ok ? await r.json() : [];
+    if (!z.length) return m.textContent = 'Die Karte ist noch nicht hochgeladen.';
+    document.open(); document.write(z[0].html); document.close();
+  } catch { m.textContent = 'Keine Verbindung.'; }
+};
+</script></body></html>
