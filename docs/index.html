@@ -7,6 +7,21 @@
 <script>
 const URL_DB = 'https://xgutbeabqmyvmvlgqlwu.supabase.co', KEY = 'sb_publishable_AJ5SF86hpWuw_oCHhPSEuA_ah-OVcik';
 const f = document.querySelector('form'), m = document.querySelector('#m');
+async function zeigen(token) {
+  const r = await fetch(URL_DB + '/rest/v1/lds_karte?select=html&id=eq.1', { headers: { apikey: KEY, Authorization: 'Bearer ' + token } });
+  if (!r.ok) return false;
+  const z = await r.json();
+  if (!z.length) return false;
+  let html = z[0].html;
+  if (location.pathname.startsWith('/jarvis/')) html = html.replace('<div id="titel">', '<a href="/jarvis/" style="position:fixed;z-index:1500;left:12px;bottom:calc(env(safe-area-inset-bottom) + 24px);background:#111;color:#fff;border-radius:24px;padding:11px 18px;text-decoration:none">← Jarvis</a><div id="titel">');
+  document.open(); document.write(html); document.close();
+  return true;
+}
+// Schon in Jarvis angemeldet: dieselbe Anmeldung mitnutzen (nur lesen, nie erneuern).
+try {
+  const s = JSON.parse(localStorage.getItem('jarvis.sitzung.v1'));
+  if (s && s.ablauf - Date.now() > 30000) zeigen(s.access).catch(() => {});
+} catch {}
 f.onsubmit = async e => {
   e.preventDefault();
   if (f.elements.name.value.trim().toLowerCase() !== 'pan') return m.textContent = 'Unbekannter Name.';
@@ -14,11 +29,7 @@ f.onsubmit = async e => {
   try {
     const a = await fetch(URL_DB + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'pan@haushalt.local', password: f.elements.passwort.value }) });
     if (!a.ok) return m.textContent = 'Name oder Passwort stimmt nicht.';
-    const token = (await a.json()).access_token;
-    const r = await fetch(URL_DB + '/rest/v1/lds_karte?select=html&id=eq.1', { headers: { apikey: KEY, Authorization: 'Bearer ' + token } });
-    const z = r.ok ? await r.json() : [];
-    if (!z.length) return m.textContent = 'Die Karte ist noch nicht hochgeladen.';
-    document.open(); document.write(z[0].html); document.close();
+    if (!await zeigen((await a.json()).access_token)) m.textContent = 'Die Karte ist noch nicht hochgeladen.';
   } catch { m.textContent = 'Keine Verbindung.'; }
 };
 </script></body></html>
