@@ -39,7 +39,7 @@ ${karten ? `<section><h2>Was wir für Sie tun</h2><ul>${karten}</ul></section>` 
 }
 
 const daten = betriebe.filter(b => +b.lat && +b.lon)
-  .map(b => ({ n: b.name, o: b.ort, lat: +b.lat, lon: +b.lon, alt: web(b.website), m: b.maengel || [], seite: neueSeite(b) }));
+  .map(b => ({ n: b.name, o: b.ort, lat: +b.lat, lon: +b.lon, alt: web(b.website), m: b.maengel || [], gut: !!b.gut, seite: b.eigene_seite ? readFileSync('daten/' + b.eigene_seite, 'utf8') : neueSeite(b) }));
 const app = readFileSync('app.html', 'utf8')
   .replace('__DATEN__', () => JSON.stringify(daten).replace(/</g, '\\u003c'));
 

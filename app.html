@@ -23,6 +23,7 @@ D.forEach(b => L.marker([b.lat, b.lon]).addTo(karte).bindTooltip(document.create
   $('#seite iframe').srcdoc = b.seite;
   $('#alt').hidden = !b.alt; $('#alt').href = b.alt;
   $('#maengel').style.display = 'none';
+  $('#warum').textContent = b.gut ? 'Was geht noch?' : 'Was fehlt heute?';
   $('#maengel').replaceChildren(...b.m.map(t => Object.assign(document.createElement('li'), { textContent: t })));
   $('#seite').style.display = 'flex';
 }));
